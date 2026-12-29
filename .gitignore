@@ -1,0 +1,9 @@
+# your articles and the books made from them: other people's writing, keep them out of git
+articles/
+saved/
+drafts/
+volumes/
+build/
+fetch-report.txt
+*.pdf
+.DS_Store

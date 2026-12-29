@@ -1,0 +1,19 @@
+# Settings for the build. Change these and rebuild.
+
+title: My Compendium
+subtitle: Collected articles
+
+# Shown on the cover under the title
+cover_subtitle: Collected articles
+
+# Target size of each printed volume, in PAGES (sides). Printed double-sided, one sheet
+# of paper holds 2 pages, so 400 pages is about 200 sheets. Articles are split into
+# volumes of roughly equal size, in order of publication date, never splitting an article.
+pages_per_volume: 420
+
+# Page layout: margin (wide outer margin for notes), twocol, or single
+layout: margin
+
+# Spine widths from Lulu's cover requirements, per volume (inches), e.g. {1: 0.974, 2: 0.95}.
+# Volumes not listed use Lulu's formula (pages / 444 + 0.06).
+spine_width_in: {}

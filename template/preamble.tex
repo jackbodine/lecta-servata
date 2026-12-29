@@ -1,0 +1,230 @@
+% Compendium preamble. \Layout must be defined before \input: margin | twocol | single
+\def\layoutmargin{margin}\def\layouttwocol{twocol}\def\layoutsingle{single}
+% \BodySize (10pt, 11pt or 12pt) may be set before \input to override the layout's type size
+\ifx\Layout\layouttwocol \providecommand{\BodySize}{10pt}
+\else\ifx\Layout\layoutsingle \providecommand{\BodySize}{12pt}
+\else \providecommand{\BodySize}{11pt}\fi\fi
+\documentclass[letterpaper,twoside,openany,\BodySize]{book}
+
+% ---------- Fonts ----------
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[
+  Extension=.otf, UprightFont=*-regular, ItalicFont=*-italic,
+  BoldFont=*-bold, BoldItalicFont=*-bolditalic, Numbers=OldStyle]
+\newfontfamily\liningfont{texgyrepagella}[
+  Extension=.otf, UprightFont=*-regular, ItalicFont=*-italic,
+  BoldFont=*-bold, BoldItalicFont=*-bolditalic, Numbers=Lining]
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]  % has box-drawing characters
+\newfontfamily\cjkfont{Noto Serif CJK JP}[Scale=0.92]
+\newcommand{\cjk}[1]{{\cjkfont #1}}
+\usepackage[protrusion=true]{microtype}
+
+% ---------- Packages ----------
+\usepackage[strict]{changepage}
+\usepackage{amsmath,amssymb}
+% shorthands that web maths (KaTeX/MathJax) often uses
+\providecommand{\set}[1]{\{#1\}}\providecommand{\Z}{\mathbb{Z}}\providecommand{\N}{\mathbb{N}}
+\providecommand{\R}{\mathbb{R}}\providecommand{\Q}{\mathbb{Q}}\providecommand{\C}{\mathbb{C}}
+\extrafloats{250}
+\usepackage{graphicx,xcolor,calc,array,booktabs,longtable,etoolbox}
+\usepackage[hyphens]{url}
+\usepackage{xurl}  % long addresses may break anywhere instead of running into the margin
+\usepackage{enumitem,fancyhdr,titlesec,qrcode,pdfpages,setspace,float,tikz}
+\usepackage[fit]{truncate}
+\usepackage[font=small,labelformat=empty]{caption}  % web articles do not number their figures
+\usepackage[hidelinks,bookmarksnumbered=false]{hyperref}
+\urlstyle{same}
+\setlist{itemsep=0.25em, topsep=0.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>0.6\textheight 0.6\textheight\else\Gin@nat@height\fi}
+\def\fps@figure{H}
+\renewcommand\verbatim@font{\small\ttfamily}
+\makeatother
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% code blocks wrap long lines instead of running into the margin
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{breaklines,breakanywhere,fontsize=\small}
+\setcounter{secnumdepth}{-2}
+\renewcommand{\sectionmark}[1]{}\renewcommand{\subsectionmark}[1]{}\renewcommand{\chaptermark}[1]{}
+\setcounter{tocdepth}{-2}
+\widowpenalty=10000 \clubpenalty=10000
+% the text column is narrow: rather than let a long word stick out into the margin,
+% allow a little more space between words on lines where nothing else works
+\setlength{\emergencystretch}{3em}
+\tolerance=2000 \hbadness=10000
+\raggedbottom
+
+% ---------- Page geometry per layout ----------
+\newlength{\outerextra}  % how far headers and title pages reach into the margin
+\ifx\Layout\layoutmargin
+  \usepackage[letterpaper, inner=1.0in, textwidth=4.7in, marginparsep=0.25in,
+    marginparwidth=1.85in, top=0.95in, bottom=1.05in, headsep=0.25in, headheight=14pt, footskip=0.5in]{geometry}
+  \usepackage{marginfix}
+  \newcommand{\figcaption}[1]{{\footnotesize\itshape\setstretch{1}\raggedright\hspace{0pt}#1\par}}
+  % notes go in the outer margin, ragged, numbered per article
+  \newcounter{mnote}
+  \renewcommand{\footnote}[1]{\refstepcounter{mnote}\textsuperscript{\liningfont\themnote}%
+    \marginpar{\footnotesize\setstretch{1}\raggedright\hspace{0pt}%
+      \makebox[0pt][r]{\textsuperscript{\liningfont\themnote}\,}#1}}
+  \setlength{\outerextra}{\marginparsep+\marginparwidth}
+  \setstretch{1.07}
+  \captionsetup{justification=raggedright,singlelinecheck=false}
+\else\ifx\Layout\layouttwocol
+  \usepackage[letterpaper, inner=0.85in, outer=0.7in, top=0.9in, bottom=0.95in,
+    headsep=0.3in, headheight=14pt, footskip=0.45in, columnsep=0.3in]{geometry}
+  \setlength{\outerextra}{0pt}
+  \setlength{\columnseprule}{0pt}
+  \setstretch{1.04}
+\else
+  \usepackage[letterpaper, inner=1.15in, outer=1.0in, top=1.0in, bottom=1.1in,
+    headsep=0.35in, headheight=14pt, footskip=0.5in]{geometry}
+  \setlength{\outerextra}{0pt}
+  \setstretch{1.06}
+\fi\fi
+\setlength{\parindent}{1.2em}
+
+% ---------- Headings inside articles ----------
+\titleformat{\section}{\normalfont\large\itshape}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.6em plus 0.4em}{0.6em}
+\titleformat{\subsection}{\normalfont\itshape}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{1.2em plus 0.3em}{0.4em}
+% lower-level headings stand on their own line: run-in headings (the LaTeX default for
+% \paragraph) would put an image that follows them on the same line, past the margin
+\titleformat{\subsubsection}{\normalfont\scshape}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{1.1em plus 0.3em}{0.3em}
+\titleformat{\paragraph}{\normalfont\itshape}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{1em plus 0.3em}{0.3em}
+\titleformat{\subparagraph}{\normalfont\itshape}{}{0pt}{}
+\titlespacing*{\subparagraph}{0pt}{1em plus 0.3em}{0.3em}
+
+% ---------- Running heads ----------
+\newcommand{\VolumeLabel}{Compendium \textperiodcentered{} Volume I}
+\newcommand{\headfont}{\footnotesize\scshape\addfontfeature{LetterSpace=6}}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhfoffset[LE,RO]{\outerextra}
+\fancyhead[LE]{{\liningfont\footnotesize\thepage}\hspace{1.4em}{\headfont \MakeLowercase{\VolumeLabel}}}
+% a very long article title is cut short with an ellipsis so the head stays on one line
+% (wrapped onto two lines it climbs into the 0.5 in safety margin at the top of the page)
+\fancyhead[RO]{{\headfont \truncate[\,\ldots]{\dimexpr\headwidth-3em\relax}{\MakeLowercase{\rightmark}}}\hspace{1.4em}{\liningfont\footnotesize\thepage}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\liningfont\footnotesize\thepage}}
+% blank pages created by \cleardoublepage stay empty
+\makeatletter
+\def\cleardoublepage{\clearpage\if@twoside\ifodd\c@page\else
+  \hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% ---------- Front matter ----------
+% Cover: every title in the volume, repeated as grey texture, with the name on a white band
+\newcommand{\coverpage}[4]{% title, volume, years, titles of the volume
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0,text width=7.3in,align=justify,text=black!38,
+          font={\fontsize{19}{25}\selectfont}]
+       at ([xshift=0.6in,yshift=-0.55in]current page.north west)
+       {#4 \textperiodcentered{} #4 \textperiodcentered{} #4 \textperiodcentered{} #4};
+    \fill[white] ([yshift=-1.25in]current page.west) rectangle ([yshift=1.25in]current page.east);
+    \draw[line width=1.2pt] ([yshift=-1.25in]current page.west) -- ([yshift=-1.25in]current page.east);
+    \draw[line width=1.2pt] ([yshift=1.25in]current page.west) -- ([yshift=1.25in]current page.east);
+    \node at ([yshift=0.25in]current page.center)
+       {\fontsize{62}{64}\selectfont\addfontfeature{LetterSpace=10}\scshape\MakeLowercase{#1}};
+    \node at ([yshift=-0.65in]current page.center)
+       {\itshape\fontsize{16}{18}\selectfont #2 \quad\textperiodcentered\quad #3};
+  \end{tikzpicture}
+  \mbox{}\clearpage}
+
+\newcommand{\titlepg}[4]{% title, volume, span, compiler line
+  \thispagestyle{empty}
+  \begin{adjustwidth*}{}{-\outerextra}
+  \vspace*{1.6in}
+  \centering
+  {\fontsize{26}{30}\selectfont\addfontfeature{LetterSpace=14}\scshape\MakeLowercase{#1}\par}
+  \vspace{0.25in}
+  {\addfontfeature{LetterSpace=10}\scshape\MakeLowercase{#2}\par}
+  \vspace{0.18in}
+  {\itshape #3\par}
+  \vfill
+  {\small #4\par}
+  \vspace*{0.4in}
+  \end{adjustwidth*}
+  \clearpage}
+
+\newcommand{\colophon}[1]{%
+  \thispagestyle{empty}
+  \vspace*{\fill}
+  {\footnotesize\setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}\raggedright #1\par}
+  \clearpage}
+
+\makeatletter
+\newcommand{\contentspage}{%
+  \cleardoublepage\thispagestyle{empty}
+  % stays inside the text column on every page: widening it into the margin only works on
+  % right-hand pages, and pushed long titles and page numbers off the left-hand ones
+  \vspace*{0.9in}
+  {\large\addfontfeature{LetterSpace=12}\scshape contents\par}
+  \vspace{0.45in}
+  \@starttoc{toc}
+  \clearpage}
+\makeatother
+\newcommand{\tocentry}[3]{% title, author, page
+  \par\noindent
+  \parbox[t]{\linewidth-4em}{\raggedright #1\\[0.1em]{\small\itshape #2}}%
+  \hfill\parbox[t]{3em}{\raggedleft\liningfont #3}\par\vspace{0.85em}}
+\newcommand{\tocpart}[1]{\par\vspace{0.6em}{\small\addfontfeature{LetterSpace=8}\scshape\MakeLowercase{#1}}\par\vspace{0.6em}}
+
+% ---------- Article title page ----------
+% #1 title  #2 author  #3 site  #4 published  #5 display URL (\url-safe)  #6 QR payload  #7 kind label
+\newcounter{articleno}
+\newcommand{\articletitlepage}[7]{%
+  \ifx\Layout\layouttwocol\onecolumn\fi
+  \cleardoublepage
+  \stepcounter{articleno}\label{art:\thearticleno}
+  \ifx\Layout\layoutmargin\setcounter{mnote}{0}\else\setcounter{footnote}{0}\fi
+  \thispagestyle{empty}
+  \markright{#1}
+  \addtocontents{toc}{\protect\tocentry{#1}{#2}{\thepage}}
+  \pdfbookmark[0]{#1}{article.\thearticleno}
+  \begin{adjustwidth*}{}{-\outerextra}
+  \vspace*{1.5in}
+  {\small\addfontfeature{LetterSpace=10}\scshape\MakeLowercase{#3}\par}
+  \vspace{0.18in}
+  {\fontsize{30}{35}\selectfont\raggedright #1\par}
+  \vspace{0.22in}
+  {\large\itshape #2\par}
+  \vfill
+  \noindent\rule{\linewidth}{0.4pt}\par\vspace{0.12in}
+  \noindent\begin{minipage}[b]{\linewidth-1.0in}
+    \small\raggedright
+    {\addfontfeature{LetterSpace=6}\scshape\MakeLowercase{#7}}\\[0.3em]
+    Published #4\\[0.15em]
+    {\footnotesize #5}
+  \end{minipage}\hfill
+  \qrcode[height=0.75in]{#6}
+  \end{adjustwidth*}
+  \clearpage}
+
+\newcommand{\articlebodystart}{\ifx\Layout\layouttwocol\twocolumn\fi}
+\newcommand{\articlebodystop}{\ifx\Layout\layouttwocol\onecolumn\fi}
+
+% Studies: original PDF pages, scaled to leave room for running heads and folios
+\newcommand{\insertstudy}[1]{%
+  \ifx\Layout\layouttwocol\onecolumn\else\clearpage\fi
+  \includepdf[pages=-, scale=0.88, pagecommand={\thispagestyle{fancy}}]{#1}}
+
+% ---------- Sources list at the back ----------
+\newcommand{\sourcesheading}{%
+  \ifx\Layout\layouttwocol\onecolumn\fi
+  \cleardoublepage\markright{Sources}\thispagestyle{empty}\label{sources}
+  \addtocontents{toc}{\protect\tocpart{Back matter}}
+  \addtocontents{toc}{\protect\tocentry{Sources}{Original addresses of every piece in this volume}{\thepage}}
+  \pdfbookmark[0]{Sources}{sources}
+  \vspace*{0.9in}
+  {\large\addfontfeature{LetterSpace=12}\scshape sources\par}
+  \vspace{0.4in}}
+\newcommand{\sourceentry}[4]{% title, author and site, date, url
+  \par\noindent\hangindent=1.2em
+  {\itshape #1}. #2, #3.\\ {\footnotesize #4}\par\vspace{0.7em}}
